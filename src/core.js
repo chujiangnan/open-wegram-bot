@@ -129,7 +129,7 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken) {
         }
         // ===== 广告过滤结束 =====
         // ===== 关键词拦截开始：命中任意一个词，不转发 =====
-        const BAD_WORDS = ['博彩', '赌场', '彩票', '刷单', '兼职', '日赚', '加微信', '代开发票', '贷款', '裸聊', '约炮', '跑分', '洗钱', '免费领取', '点击领取', '群发', '免费试用', '试用码', '引流', '看我头像', '多开', '防封'];
+        const BAD_WORDS = ['博彩', '赌场', '彩票', '刷单', '兼职', '日赚', '代开发票', '贷款', '裸聊', '约炮', '跑分', '洗钱', '免费领取', '点击领取', '群发', '免费试用', '试用码', '引流', '看我头像', '多开', '防封'];
         if (BAD_WORDS.some(word => msgText.includes(word))) {
             return new Response('OK');
         }
