@@ -107,7 +107,41 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken) {
 
         if ("/start" === message.text) {
             return new Response('OK');
+        }        // ===== 广告过滤开始：外链消息、外部频道转发，不转发 =====
+        const OWN_NAMES = ['changshaww6', 'changshapartybot'];
+        const fwdChat = (message.forward_origin && message.forward_origin.chat) || message.forward_from_chat;
+        if (fwdChat && fwdChat.username && !OWN_NAMES.includes(fwdChat.username.toLowerCase())) {
+            return new Response('OK');
         }
+        const msgText = (message.text || message.caption || '').toLowerCase();
+        const foundLinks = msgText.match(/https?:\/\/[^\s]+|t\.me\/[^\s]+|www\.[^\s]+/g) || [];
+        const entityLinks = (message.entities || message.caption_entities || [])
+            .filter(e => e.type === 'text_link')
+            .map(e => (e.url || '').toLowerCase());
+        const allLinks = foundLinks.concat(entityLinks);
+        const isOwnLink = (link) => {
+            if (link.includes('changsha168.ggff.net')) return true;
+            const m = link.match(/t\.me\/([a-z0-9_]+)/);
+            return m ? OWN_NAMES.includes(m[1]) : false;
+        };
+        if (allLinks.some(link => !isOwnLink(link))) {
+            return new Response('OK');
+        }
+        // ===== 广告过滤结束 =====
+        // ===== 关键词拦截开始：命中任意一个词，不转发 =====
+        const BAD_WORDS = ['博彩', '赌场', '彩票', '刷单', '兼职', '日赚', '加微信', '代开发票', '贷款', '裸聊', '约炮', '跑分', '洗钱', '免费领取', '点击领取', '群发', '免费试用', '试用码', '引流', '看我头像', '多开', '防封'];
+        if (BAD_WORDS.some(word => msgText.includes(word))) {
+            return new Response('OK');
+        }
+        // ===== 关键词拦截结束 =====
+        // ===== @提及拦截开始：@了外人（非白名单），不转发 =====
+        const textForMention = msgText.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, '');
+        const mentionList = textForMention.match(/@[a-z0-9_]{4,}/g) || [];
+        const OWN_MENTIONS = ['changshaww6', 'changshaxiaoxiong', 'changshapartybot'];
+        if (mentionList.some(m => !OWN_MENTIONS.includes(m.slice(1)))) {
+            return new Response('OK');
+        }
+        // ===== @提及拦截结束 =====
 
         const sender = message.chat;
         const senderUid = sender.id.toString();
